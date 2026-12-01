@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>放射線治療 診療報酬シミュレーター 2026</title>
+    <style>
+        :root {
+            --bg: #0b1320;
+            --bg-card: #152238;
+            --bg-card-inner: #1c2b45;
+            --bg-input: #233452;
+            --line-border: rgba(255, 255, 255, 0.08);
+            
+            --primary-blue: #1d6bf3;
+            --primary-blue-hover: #1557cd;
+            
+            --danger-red: #e11d48;
+            --danger-card-bg: linear-gradient(180deg, #2a111a 0%, #1a0b12 100%);
+            --danger-card-border: rgba(225, 29, 72, 0.6);
+            --danger-input: #3b1722;
+
+            --text-main: #eaf1fb;
+            --text-soft: #a2b4d0;
+            --text-muted: #677b9b;
+            --text-cyan: #38bdf8;
+            
+            --radius-xl: 18px;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 20px);
+            line-height: 1.35;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .app-title-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .app-title-line1 {
+            font-size: clamp(0.9rem, 3.8vw, 1.25rem);
+            font-weight: 800;
+            line-height: 1.2;
+            color: #3b82f6;
+            letter-spacing: -0.02em;
+            word-break: break-all;
+        }
+
+        .app-title-line2 {
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            font-weight: 800;
+            color: #60a5fa;
+            line-height: 1.15;
+        }
+
+        .app-badge {
+            flex-shrink: 0;
+            background-color: #1c2b45;
+            border: 1px solid var(--line-border);
+            color: var(--text-soft);
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1.1fr 0.9fr;
+                align-items: start;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--line-border);
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            margin-bottom: 12px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .card.is-second-calc {
+            background: var(--danger-card-bg) !important;
+            border-color: var(--danger-card-border) !important;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        @media (min-width: 600px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .span-2 {
+                grid-column: span 2;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .form-group-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 40px;
+            width: 100%;
+        }
+
+        .form-group-row .form-label {
+            margin-bottom: 0;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-size: 0.82rem;
+        }
+
+        .form-group-row .segmented-control {
+            width: 170px;
+            flex-shrink: 0;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #b0c2de;
+        }
+
+        .card.is-second-calc .form-label {
+            color: #fecdd3 !important;
+        }
+
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            width: 140px;
+            height: 40px;
+            flex-shrink: 0;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card.is-second-calc .stepper-container {
+            background-color: var(--danger-input);
+            border-color: rgba(244, 63, 94, 0.4);
+        }
+
+        .stepper-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: 700;
+            width: 38px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            user-select: none;
+        }
+
+        .stepper-btn:active {
+            background-color: rgba(29, 107, 243, 0.4);
+        }
+
+        .card.is-second-calc .stepper-btn:active {
+            background-color: rgba(225, 29, 72, 0.4);
+        }
+
+        .stepper-input {
+            flex: 1;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: none;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            letter-spacing: -0.01em;
+        }
+
+        .stepper-input::-webkit-inner-spin-button,
+        .stepper-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        select {
+            width: 100%;
+            height: 40px;
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-lg);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0 12px;
+            outline: none;
+            transition: background 0.3s ease, border-color 0.2s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 36px;
+        }
+
+        .card.is-second-calc select {
+            background-color: var(--danger-input);
+            border-color: rgba(244, 63, 94, 0.4);
+            color: #fff1f2;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23fda4af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        }
+
+        select:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .card.is-second-calc select:focus {
+            border-color: var(--danger-red);
+        }
+
+        .segmented-control {
+            display: grid;
+            background-color: var(--bg-input);
+            padding: 3px;
+            border-radius: var(--radius-lg);
+            gap: 3px;
+            transition: background 0.3s ease;
+        }
+
+        .card.is-second-calc .segmented-control {
+            background-color: var(--danger-input);
+        }
+
+        .seg-2 { grid-template-columns: repeat(2, 1fr); }
+        .seg-3 { grid-template-columns: repeat(3, 1fr); }
+        .seg-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .segmented-control label {
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .segmented-control input {
+            display: none;
+        }
+
+        .segmented-control span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-soft);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .segmented-control input:checked + span {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+        }
+
+        .segmented-control input#pt_in:checked + span {
+            background-color: var(--danger-red) !important;
+            color: #ffffff !important;
+        }
+
+        .card.is-second-calc .segmented-control input:checked + span {
+            background-color: var(--danger-red) !important;
+            color: #ffffff !important;
+        }
+
+        .result-panel {
+            background-color: var(--bg-card);
+            border: 2px solid var(--primary-blue);
+            border-radius: var(--radius-xl);
+            padding: 14px;
+        }
+
+        .sub-result-panel {
+            background-color: var(--bg-card);
+            border: 2px solid #0284c7;
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .sub-result-panel.is-second-calc {
+            background-color: rgba(60, 15, 25, 0.9) !important;
+            border-color: var(--danger-red) !important;
+        }
+
+        .grand-result-panel {
+            background: linear-gradient(180deg, #133a32 0%, #0c2621 100%);
+            border: 1px solid #10b981;
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .result-value-wrapper {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin: 4px 0 12px;
+        }
+
+        .result-value {
+            font-size: clamp(1.5rem, 4vw, 2.1rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .sub-result-panel .result-value {
+            color: #e0f2fe;
+        }
+
+        .sub-result-panel.is-second-calc .result-value {
+            color: #ffe4e6 !important;
+        }
+
+        .grand-result-panel .result-value {
+            color: #34d399;
+        }
+
+        .result-unit {
+            font-size: 0.85rem;
+            color: var(--text-soft);
+            font-weight: 500;
+        }
+
+        pre.detail-box {
+            background-color: #080d16;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 12px 10px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-x: auto;
+            letter-spacing: -0.025em;
+        }
+
+        .point-highlight {
+            font-size: 14px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .info-text {
+            color: #60a5fa;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .warning-text {
+            margin-top: 10px;
+            color: #fcd34d;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 42px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--line-border);
+            border-radius: var(--radius-xl);
+            color: var(--text-main);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .toggle-btn input { display: none; }
+
+        .danger-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 40px;
+            padding: 0 12px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            background: rgba(244, 63, 94, 0.08);
+            color: #fda4af;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 12px;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .danger-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--danger-red);
+            cursor: pointer;
+        }
+
+        .card.is-second-calc .danger-toggle {
+            background-color: var(--danger-red);
+            color: #ffffff;
+            border-color: var(--danger-red);
+        }
+
+        .mt-4 { margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="app-header">
+        <div class="app-title-container">
+            <div class="app-title-line1">放射線治療 診療報酬シミュレーター</div>
+            <div class="app-title-line2">2026</div>
+        </div>
+        <span class="app-badge">2026年<br>改訂対応</span>
+    </header>
+
+    <div class="main-grid">
+        <section class="card">
+            <div class="form-grid">
+                <div class="form-group span-2">
+                    <label class="form-label" for="main_method">照射方法</label>
+                    <select id="main_method" onchange="calculateAll()">
+                        <option value="前立腺VMAT">前立腺VMAT</option>
+                        <option value="全乳房(一連)">全乳房(一連)</option>
+                        <option value="IMRT">IMRT</option>
+                        <option value="1門照射">1門照射</option>
+                        <option value="対向2門">対向2門</option>
+                        <option value="非対向2門・3門照射">非対向2門・3門照射</option>
+                        <option value="4門以上・運動・原体照射">4門以上・運動・原体照射</option>
+                        <option value="全身照射TBI">全身照射TBI</option>
+                        <option value="緩和寡分割">緩和寡分割</option>
+                        <option value="ケロイド">ケロイド</option>
+                        <option value="肺定位SBRT">肺定位SBRT</option>
+                        <option value="脳定位SRT">脳定位SRT</option>
+                    </select>
+                </div>
+
+                <div class="form-group span-2" id="keloid_type_div" style="display:none;">
+                    <div class="form-group-row">
+                        <label class="form-label">ケロイド 照射タイプ</label>
+                        <div class="segmented-control seg-2" onchange="calculateAll()">
+                            <label><input type="radio" name="keloid_type_val" id="keloid_type_1gate" value="1門照射" checked><span>1門照射</span></label>
+                            <label><input type="radio" name="keloid_type_val" id="keloid_type_kanwa" value="緩和寡分割"><span>緩和寡分割</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-2">
+                    <label class="form-label">患者負担割合</label>
+                    <div class="segmented-control seg-3" onchange="calculateAll()">
+                        <label><input type="radio" name="ratio" value="1"><span>1割</span></label>
+                        <label><input type="radio" name="ratio" value="2"><span>2割</span></label>
+                        <label><input type="radio" name="ratio" value="3" checked><span>3割</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group span-2">
+                    <label class="form-label">患者区分</label>
+                    <div class="segmented-control seg-2" onchange="calculateAll()">
+                        <label><input type="radio" name="pt_type" id="pt_out" value="外来" checked><span>外来</span></label>
+                        <label><input type="radio" name="pt_type" id="pt_in" value="入院"><span>入院</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group span-2" id="igrt_div">
+                    <label class="form-label">IGRT区分</label>
+                    <div class="segmented-control seg-4" onchange="calculateAll()">
+                        <label><input type="radio" name="igrt_val" id="igrt_none" value="なし" checked><span>なし</span></label>
+                        <label><input type="radio" name="igrt_val" id="igrt_tai" value="イ.体表"><span>イ.体表</span></label>
+                        <label><input type="radio" name="igrt_val" id="igrt_kotsu" value="ロ.骨構造"><span>ロ.骨構造</span></label>
+                        <label><input type="radio" name="igrt_val" id="igrt_shuyo" value="ハ.腫瘍"><span>ハ.腫瘍</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group span-2" id="fix_div">
+                    <div class="form-group-row">
+                        <label class="form-label">体外照射用固定器具</label>
+                        <div class="segmented-control seg-2" onchange="calculateAll()">
+                            <label><input type="radio" name="fix_val" id="fix_none" value="なし"><span>なし</span></label>
+                            <label><input type="radio" name="fix_val" id="fix_exist" value="作成あり"><span>作成あり</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-2" id="breath_div">
+                    <div class="form-group-row">
+                        <label class="form-label">呼吸性移動対策</label>
+                        <div class="segmented-control seg-2" onchange="calculateAll()">
+                            <label><input type="radio" name="breath_val" id="breath_none" value="なし" checked><span>なし</span></label>
+                            <label><input type="radio" name="breath_val" id="breath_exist" value="あり"><span>あり</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-2" id="breast_igrt_div" style="display:none;">
+                    <div class="form-group-row">
+                        <label class="form-label">IGRT（一連2400点）</label>
+                        <div class="segmented-control seg-2" onchange="calculateAll()">
+                            <label><input type="radio" name="breast_igrt_val" id="breast_igrt_none" value="なし" checked><span>なし</span></label>
+                            <label><input type="radio" name="breast_igrt_val" id="breast_igrt_exist" value="あり"><span>あり</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-2" id="count_container">
+                    <div class="form-group-row">
+                        <label class="form-label" id="count_label">合計照射回数</label>
+                        <div class="stepper-container">
+                            <button type="button" class="stepper-btn" onclick="stepCount('count_input', -1)">−</button>
+                            <input type="number" id="count_input" class="stepper-input" value="1" min="0" max="40" oninput="calculateAll()" onfocus="this.setSelectionRange(this.value.length, this.value.length)">
+                            <button type="button" class="stepper-btn" onclick="stepCount('count_input', 1)">＋</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group span-2">
+                    <div id="info_msg" class="info-text" style="display:none;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="result-panel">
+                <div class="result-value-wrapper">
+                    <div class="result-value" id="total_pay">¥ 0</div>
+                    <span class="result-unit">（概算）</span>
+                </div>
+
+                <pre id="detail_output" class="detail-box">条件を変更すると自動で計算結果が表示されます</pre>
+
+                <div class="warning-text">
+                    ※ 外来の場合、「外来放射線診療料（診察代）」が別途加算されます。<br>
+                    ※ 治療の進行状況やプラン変更により実際と異なる場合があります。
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <label class="toggle-btn">
+        <input type="checkbox" id="is_expanded" onchange="toggleExpand()">
+        <span>🔄 追加・変更分のシミュレーションを開く</span>
+    </label>
+
+    <div id="expanded_content" class="mt-4" style="display:none;">
+        <div class="main-grid">
+            <div class="card" id="ex_setting_card">
+                <label class="danger-toggle">
+                    <input type="checkbox" id="check_extra_2" onchange="onCheckExtra2Changed()">
+                    <span id="danger_toggle_text">2回目の計算として実行する</span>
+                </label>
+
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label class="form-label" id="ex_method_label" for="ex_method">追加する照射方法 (1回目)</label>
+                        <select id="ex_method" onchange="calculateAll()"></select>
+                    </div>
+
+                    <div class="form-group span-2" id="ex_keloid_type_div" style="display:none;">
+                        <div class="form-group-row">
+                            <label class="form-label">追加照射タイプ</label>
+                            <div class="segmented-control seg-2" onchange="calculateAll()">
+                                <label><input type="radio" name="ex_keloid_type_val" id="ex_keloid_type_1gate" value="1門照射" checked><span>1門照射</span></label>
+                                <label><input type="radio" name="ex_keloid_type_val" id="ex_keloid_type_kanwa" value="緩和寡分割"><span>緩和寡分割</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group span-2" id="ex_igrt_div">
+                        <label class="form-label" id="ex_igrt_label">1回目 IGRT区分</label>
+                        <div class="segmented-control seg-4" onchange="calculateAll()">
+                            <label><input type="radio" name="ex_igrt_val" id="ex_igrt_none" value="なし" checked><span>なし</span></label>
+                            <label><input type="radio" name="ex_igrt_val" id="ex_igrt_tai" value="イ.体表"><span>イ.体表</span></label>
+                            <label><input type="radio" name="ex_igrt_val" id="ex_igrt_kotsu" value="ロ.骨構造"><span>ロ.骨構造</span></label>
+                            <label><input type="radio" name="ex_igrt_val" id="ex_igrt_shuyo" value="ハ.腫瘍"><span>ハ.腫瘍</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group span-2" id="ex_breath_div">
+                        <div class="form-group-row">
+                            <label class="form-label">追加 呼吸性移動対策</label>
+                            <div class="segmented-control seg-2" onchange="calculateAll()">
+                                <label><input type="radio" name="ex_breath_val" id="ex_breath_none" value="なし" checked><span>なし</span></label>
+                                <label><input type="radio" name="ex_breath_val" id="ex_breath_exist" value="あり"><span>あり</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group span-2" id="ex_count_container">
+                        <div class="form-group-row">
+                            <label class="form-label" id="ex_count_label">1回目 照射回数</label>
+                            <div class="stepper-container">
+                                <button type="button" class="stepper-btn" onclick="stepCount('ex_count_input', -1)">−</button>
+                                <input type="number" id="ex_count_input" class="stepper-input" value="1" min="0" max="40" oninput="calculateAll()" onfocus="this.setSelectionRange(this.value.length, this.value.length)">
+                                <button type="button" class="stepper-btn" onclick="stepCount('ex_count_input', 1)">＋</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sub-result-panel" id="ex_result_panel">
+                    <h3 class="card-title" id="ex_result_title">▼ 1回目追加分のみの計算結果</h3>
+                    <div class="result-value-wrapper">
+                        <div class="result-value" id="ex_pay_val">¥ 0</div>
+                        <span class="result-unit">（概算）</span>
+                    </div>
+                    <pre id="ex_detail_output" class="detail-box">条件を変更すると自動で追加分の結果が表示されます</pre>
+                </div>
+
+                <div class="grand-result-panel" id="grand_result_box">
+                    <h3 class="card-title" id="grand_title" style="color: #6ee7b7; margin-bottom: 4px;">差額合算後の総合計（窓口負担額）</h3>
+                    <div class="result-value" id="grand_pay_val" style="margin-bottom: 4px;">¥ 0</div>
+                    <div id="grand_info_text" style="color: #a7f3d0; font-size: 0.82rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+var one_series_methods = ["前立腺VMAT", "全乳房(一連)", "肺定位SBRT", "脳定位SRT", "全身照射TBI", "緩和寡分割"];
+var outpatient_add_series = ["前立腺VMAT", "全乳房(一連)"];
+
+var no_igrt_list = ["1門照射", "ケロイド", "全乳房(一連)", "前立腺VMAT", "肺定位SBRT", "脳定位SRT", "全身照射TBI", "緩和寡分割"];
+var grid_fix_list = ["前立腺VMAT", "IMRT", "1門照射", "対向2門", "非対向2門・3門照射", "4門以上・運動・原体照射", "ケロイド"];
+var breath_list = ["IMRT", "肺定位SBRT", "全乳房(一連)", "非対向2門・3門照射", "4門以上・運動・原体照射"];
+
+var extra_methods_1st = ["前立腺VMAT", "全乳房(一連)", "IMRT", "1門照射", "対向2門", "非対向2門・3門照射", "4門以上・運動・原体照射", "全身照射TBI", "緩和寡分割", "ケロイド", "肺定位SBRT", "脳定位SRT"];
+var extra_methods_2nd = ["1門照射", "対向2門", "非対向2門・3門照射", "4門以上・運動・原体照射", "ケロイド"];
+
+var DIVIDER_LINE = "--------------------------------";
+
+var lastMainMethod = "";
+var lastExMethod = "";
+
+window.onload = function() {
+    updateExtraOptions();
+    document.getElementById("main_method").value = "前立腺VMAT";
+    document.getElementById("fix_exist").checked = true;
+    calculateAll();
+};
+
+function stepCount(inputId, delta) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    
+    var val = parseInt(input.value, 10) || 0;
+    val += delta;
+    if (val < 0) val = 0;
+    if (val > 40) val = 40;
+    
+    input.value = val;
+    calculateAll();
+}
+
+function toggleExpand() {
+    var isChecked = document.getElementById("is_expanded").checked;
+    document.getElementById("expanded_content").style.display = isChecked ? "block" : "none";
+    calculateAll();
+}
+
+function onCheckExtra2Changed() {
+    var check2 = document.getElementById("check_extra_2").checked;
+    var card = document.getElementById("ex_setting_card");
+    var panel = document.getElementById("ex_result_panel");
+    var toggleText = document.getElementById("danger_toggle_text");
+    var methodLabel = document.getElementById("ex_method_label");
+    var igrtLabel = document.getElementById("ex_igrt_label");
+
+    if (check2) {
+        card.classList.add("is-second-calc");
+        panel.classList.add("is-second-calc");
+        toggleText.innerText = "2回目の計算として実行中";
+        methodLabel.innerText = "追加する照射方法 (2回目)";
+        igrtLabel.innerText = "2回目 IGRT区分";
+    } else {
+        card.classList.remove("is-second-calc");
+        panel.classList.remove("is-second-calc");
+        toggleText.innerText = "2回目の計算として実行する";
+        methodLabel.innerText = "追加する照射方法 (1回目)";
+        igrtLabel.innerText = "1回目 IGRT区分";
+    }
+
+    updateExtraOptions();
+    calculateAll();
+}
+
+function updateExtraOptions() {
+    var check2 = document.getElementById("check_extra_2").checked;
+    var exMethodSel = document.getElementById("ex_method");
+    if (!exMethodSel) return;
+
+    var currentVal = exMethodSel.value;
+    exMethodSel.innerHTML = "";
+
+    var list = check2 ? extra_methods_2nd : extra_methods_1st;
+    for (var i = 0; i < list.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = list[i];
+        opt.innerText = list[i];
+        exMethodSel.appendChild(opt);
+    }
+
+    if (list.indexOf(currentVal) !== -1) {
+        exMethodSel.value = currentVal;
+    } else {
+        exMethodSel.value = check2 ? "1門照射" : "IMRT";
+    }
+}
+
+function calculateAll() {
+    var rawMethod = document.getElementById("main_method").value;
+    var keloidDiv = document.getElementById("keloid_type_div");
+    
+    var method = rawMethod;
+    if (rawMethod === "ケロイド") {
+        keloidDiv.style.display = "block";
+        var keloidTypeRadio = document.querySelector('input[name="keloid_type_val"]:checked');
+        var kType = keloidTypeRadio ? keloidTypeRadio.value : "1門照射";
+        method = (kType === "緩和寡分割") ? "緩和寡分割" : "ケロイド";
+    } else {
+        keloidDiv.style.display = "none";
+    }
+
+    var ratioRadio = document.querySelector('input[name="ratio"]:checked');
+    var ratio = ratioRadio ? parseInt(ratioRadio.value) : 3;
+
+    var ptTypeRadio = document.querySelector('input[name="pt_type"]:checked');
+    var pt_type = ptTypeRadio ? ptTypeRadio.value : "外来";
+
+    if (rawMethod !== lastMainMethod) {
+        if (rawMethod === "前立腺VMAT") {
+            document.getElementById("fix_exist").checked = true;
+        } else {
+            document.getElementById("fix_none").checked = true;
+        }
+
+        if (rawMethod === "IMRT") {
+            document.getElementById("igrt_shuyo").checked = true;
+        } else {
+            document.getElementById("igrt_none").checked = true;
+        }
+
+        document.getElementById("breath_none").checked = true;
+        document.getElementById("breast_igrt_none").checked = true;
+        lastMainMethod = rawMethod;
+    }
+
+    var isNoIgrt = (no_igrt_list.indexOf(method) !== -1);
+    if (isNoIgrt) {
+        document.getElementById("igrt_none").checked = true;
+        document.getElementById("igrt_div").style.display = "none";
+    } else {
+        document.getElementById("igrt_div").style.display = "block";
+    }
+
+    document.getElementById("fix_div").style.display = (grid_fix_list.indexOf(method) !== -1) ? "block" : "none";
+    document.getElementById("breath_div").style.display = (breath_list.indexOf(method) !== -1) ? "block" : "none";
+    document.getElementById("breast_igrt_div").style.display = (method === "全乳房(一連)") ? "block" : "none";
+
+    var is_one_series = one_series_methods.indexOf(method) !== -1;
+    var info_msg = document.getElementById("info_msg");
+    var count_label = document.getElementById("count_label");
+    var count_container = document.getElementById("count_container");
+
+    var displayMethodName = (rawMethod === "ケロイド") ? "ケロイド(" + (method === "緩和寡分割" ? "緩和寡分割" : "1門照射") + ")" : method;
+
+    if (is_one_series) {
+        info_msg.style.display = "block";
+        info_msg.innerHTML = "※ " + displayMethodName + " は一連算定項目です";
+
+        if (pt_type === "外来" && outpatient_add_series.indexOf(method) !== -1) {
+            count_label.innerText = "外来治療回数 (加算用)";
+            count_container.style.display = "block";
+        } else {
+            count_container.style.display = "none";
+        }
+    } else {
+        info_msg.style.display = "none";
+        count_label.innerText = "合計照射回数";
+        count_container.style.display = "block";
+    }
+
+    var count = parseInt(document.getElementById("count_input").value, 10) || 0;
+    var base_pts = 0;
+    var formula_list = [];
+
+    var exclude_m000 = ["肺定位SBRT", "脳定位SRT", "全身照射TBI", "緩和寡分割"];
+    if (exclude_m000.indexOf(method) !== -1) {
+        formula_list.push("・管理料(M000): 0点 (一連に含む)");
+    } else {
+        var m000_pts = 4000;
+        if (method === "1門照射" || method === "ケロイド" || method === "対向2門") m000_pts = 2700;
+        else if (method === "非対向2門・3門照射") m000_pts = 3100;
+        else if (method === "IMRT" || method === "前立腺VMAT") m000_pts = 5000;
+        else if (method === "全乳房(一連)") m000_pts = 4000;
+
+        base_pts += m000_pts;
+        formula_list.push("・管理料(M000): " + m000_pts.toLocaleString() + "点");
+        base_pts += 330;
+        formula_list.push("・放射線治療専任加算: 330点");
+    }
+
+    base_pts += 1100;
+    formula_list.push("・安全管理料2: 1,100点");
+
+    var fix_checked = document.querySelector('input[name="fix_val"]:checked');
+    var fix_var = fix_checked ? fix_checked.value : "なし";
+    if (grid_fix_list.indexOf(method) !== -1 && fix_var === "作成あり") {
+        base_pts += 1000;
+        formula_list.push("・体外照射用固定器具加算: 1,000点");
+    }
+
+    var breath_checked = document.querySelector('input[name="breath_val"]:checked');
+    var breath_var = breath_checked ? breath_checked.value : "なし";
+
+    if (is_one_series) {
+        if (method === "肺定位SBRT") {
+            base_pts += 63000;
+            formula_list.push("・定位照射(一連): 63,000点");
+            if (breath_var === "あり") {
+                base_pts += 5000;
+                formula_list.push("・呼吸性移動対策加算: 5,000点");
+            }
+        } else if (method === "脳定位SRT") {
+            base_pts += 63000;
+            formula_list.push("・定位照射(一連): 63,000点");
+        } else if (method === "前立腺VMAT") {
+            base_pts += (96500 + 9000);
+            formula_list.push("・照射料(一連): 96,500点\n・IGRT(ハ.腫瘍 一連): 9,000点");
+        } else if (method === "全乳房(一連)") {
+            base_pts += 41500;
+            formula_list.push("・照射料(一連): 41,500点");
+
+            var b_igrt_checked = document.querySelector('input[name="breast_igrt_val"]:checked');
+            if (b_igrt_checked && b_igrt_checked.value === "あり") {
+                base_pts += 2400;
+                formula_list.push("・IGRT(一連): 2,400点");
+            }
+            if (breath_var === "あり") {
+                base_pts += 2400;
+                formula_list.push("・呼吸性移動対策加算(一連): 2,400点");
+            }
+        } else if (method === "全身照射TBI") {
+            base_pts += 30000;
+            formula_list.push("・全身照射(一連): 30,000点");
+        } else if (method === "緩和寡分割") {
+            base_pts += 8000;
+            formula_list.push("・緩和寡分割(一連): 8,000点");
+        }
+
+        if (pt_type === "外来" && outpatient_add_series.indexOf(method) !== -1) {
+            var out_pts_series = count * 100;
+            base_pts += out_pts_series;
+            formula_list.push("・外来放射線治療加算(100点)×" + count + "回: " + out_pts_series.toLocaleString() + "点");
+        } else if (pt_type === "外来" && ["肺定位SBRT", "脳定位SRT", "緩和寡分割"].indexOf(method) !== -1) {
+            formula_list.push("・外来放射線治療加算: 0点 (対象外項目)");
+        }
+    } else {
+        var base_charge = 0;
+        if (method === "IMRT") base_charge = 3000;
+        else if (method === "4門以上・運動・原体照射") base_charge = 1750;
+        else if (method === "対向2門" || method === "非対向2門・3門照射") base_charge = 1750;
+        else if (method === "1門照射" || method === "ケロイド") base_charge = 840;
+
+        var igrt_pts = 0;
+        if (!isNoIgrt) {
+            var igrt_checked = document.querySelector('input[name="igrt_val"]:checked');
+            var igrt_sel_val = igrt_checked ? igrt_checked.value : "なし";
+            var igrt_map = {"なし": 0, "イ.体表": 150, "ロ.骨構造": 300, "ハ.腫瘍": 450};
+            igrt_pts = igrt_map[igrt_sel_val] || 0;
+        }
+
+        var breath_per_shot = 0;
+        if (breath_list.indexOf(method) !== -1 && breath_var === "あり") breath_per_shot = 150;
+
+        base_pts += (base_charge + igrt_pts + breath_per_shot) * count;
+        formula_list.push(DIVIDER_LINE);
+        formula_list.push("・照射料(" + base_charge + "点)×" + count + "回: " + (base_charge * count).toLocaleString() + "点");
+        if (igrt_pts > 0) formula_list.push("・IGRT(" + igrt_pts + "点)×" + count + "回: " + (igrt_pts * count).toLocaleString() + "点");
+        if (breath_per_shot > 0) formula_list.push("・呼吸性移動対策(" + breath_per_shot + "점)×" + count + "回: " + (breath_per_shot * count).toLocaleString() + "点");
+
+        if (pt_type === "外来") {
+            if (rawMethod === "ケロイド" || method === "ケロイド") {
+                formula_list.push("・外来放射線治療加算: 0点 (ケロイドは対象外)");
+            } else {
+                var out_pts_normal = count * 100;
+                base_pts += out_pts_normal;
+                formula_list.push("・外来放射線治療加算(100点)×" + count + "回: " + out_pts_normal.toLocaleString() + "点");
+            }
+        }
+    }
+
+    var final_pay = base_pts * 10 * (ratio / 10);
+    var formattedFinalPay = "¥" + Math.round(final_pay).toLocaleString();
+    document.getElementById("total_pay").innerText = "¥ " + Math.round(final_pay).toLocaleString();
+    
+    var ratioText = (ratio / 10).toString();
+    document.getElementById("detail_output").innerHTML =
+        formula_list.join("\n") +
+        "\n" + DIVIDER_LINE + "\n<span class='point-highlight'>合計点数: " + base_pts.toLocaleString() + "点</span>\n計算式: " +
+        base_pts.toLocaleString() + "点×10円×" + ratioText + "=" + formattedFinalPay;
+
+    var isExpanded = document.getElementById("is_expanded").checked;
+    if (isExpanded) {
+        var check_extra_2 = document.getElementById("check_extra_2").checked;
+        var ex_setting_card = document.getElementById("ex_setting_card");
+        var ex_result_panel = document.getElementById("ex_result_panel");
+
+        if (check_extra_2) {
+            ex_setting_card.classList.add("is-second-calc");
+            ex_result_panel.classList.add("is-second-calc");
+        } else {
+            ex_setting_card.classList.remove("is-second-calc");
+            ex_result_panel.classList.remove("is-second-calc");
+        }
+
+        var rawExMethod = document.getElementById("ex_method").value;
+        var exKeloidDiv = document.getElementById("ex_keloid_type_div");
+        
+        var ex_method = rawExMethod;
+        var isExKeloidKanwa = false;
+        if (!check_extra_2 && rawExMethod === "ケロイド") {
+            exKeloidDiv.style.display = "block";
+            var exKeloidTypeRadio = document.querySelector('input[name="ex_keloid_type_val"]:checked');
+            var exKType = exKeloidTypeRadio ? exKeloidTypeRadio.value : "1門照射";
+            if (exKType === "緩和寡分割") {
+                isExKeloidKanwa = true;
+                ex_method = "緩和寡分割";
+            } else {
+                ex_method = "ケロイド";
+            }
+        } else {
+            exKeloidDiv.style.display = "none";
+        }
+
+        if (!ex_method) return;
+
+        var is_ex_one_series = one_series_methods.indexOf(ex_method) !== -1;
+        var ex_count = parseInt(document.getElementById("ex_count_input").value, 10) || 0;
+
+        var ex_count_container = document.getElementById("ex_count_container");
+        if (!check_extra_2 && is_ex_one_series && outpatient_add_series.indexOf(ex_method) === -1) {
+            ex_count_container.style.display = "none";
+            ex_count = 1;
+        } else {
+            ex_count_container.style.display = "block";
+        }
+
+        var isExNoIgrt = (ex_method === "1門照射" || ex_method === "ケロイド" || isExKeloidKanwa || is_ex_one_series);
+        if (!isExNoIgrt) {
+            document.getElementById("ex_igrt_div").style.display = "block";
+        } else {
+            document.getElementById("ex_igrt_none").checked = true;
+            document.getElementById("ex_igrt_div").style.display = "none";
+        }
+
+        var ex_breath_allowed = false;
+        if (check_extra_2 && (ex_method === "非対向2門・3門照射" || ex_method === "4門以上・運動・原体照射")) ex_breath_allowed = true;
+        if (!check_extra_2 && ["IMRT", "肺定位SBRT", "非対向2門・3門照射", "4門以上・運動・原体照射"].indexOf(ex_method) !== -1) ex_breath_allowed = true;
+        document.getElementById("ex_breath_div").style.display = ex_breath_allowed ? "block" : "none";
+
+        var extra_pts = 0;
+        var extra_formula = [];
+
+        if (check_extra_2) {
+            document.getElementById("ex_result_title").innerText = "▼ 2回目追加分のみの計算結果";
+            document.getElementById("ex_count_label").innerText = "2回目 照射回数";
+
+            var pts_2nd_map = {
+                "1門照射": 336,
+                "対向2門": 700,
+                "非対向2門・3門照射": 700,
+                "4門以上・運動・原体照射": 700,
+                "ケロイド": 336
+            };
+            var ex_base_pts_2nd = pts_2nd_map[ex_method] || 0;
+
+            var ex_m000_2nd = 4000;
+            if (ex_method === "1門照射" || ex_method === "ケロイド" || ex_method === "対向2門") ex_m000_2nd = 2700;
+            else if (ex_method === "非対向2門・3門照射") ex_m000_2nd = 3100;
+
+            extra_pts += (ex_m000_2nd + 330);
+            extra_formula.push("・追加管理料(M000): " + ex_m000_2nd.toLocaleString() + "点\n・追加放射線治療専任加算: 330点");
+
+            var ex_igrt_pts_2nd = 0;
+            var ex_igrt_sel_2nd = "なし";
+            if (!isExNoIgrt) {
+                var ex_igrt_checked_2nd = document.querySelector('input[name="ex_igrt_val"]:checked');
+                ex_igrt_sel_2nd = ex_igrt_checked_2nd ? ex_igrt_checked_2nd.value : "なし";
+                var ex_igrt_map_2nd = {"なし": 0, "イ.体表": 150, "ロ.骨構造": 300, "ハ.腫瘍": 450};
+                ex_igrt_pts_2nd = ex_igrt_map_2nd[ex_igrt_sel_2nd] || 0;
+            }
+
+            var ex_breath_checked_2nd = document.querySelector('input[name="ex_breath_val"]:checked');
+            var ex_breath_pts_2nd = (ex_breath_allowed && ex_breath_checked_2nd && ex_breath_checked_2nd.value === "あり") ? 150 : 0;
+
+            extra_pts += (ex_base_pts_2nd + ex_igrt_pts_2nd + ex_breath_pts_2nd) * ex_count;
+            extra_formula.push(DIVIDER_LINE);
+            extra_formula.push("・2回目照射料(" + (rawExMethod === "ケロイド" ? "ケロイド" : ex_method) + "): " + ex_base_pts_2nd + "点×" + ex_count + "回=" + (ex_base_pts_2nd * ex_count).toLocaleString() + "点");
+            if (ex_igrt_pts_2nd > 0) {
+                extra_formula.push("・2回目IGRT(" + ex_igrt_sel_2nd + " " + ex_igrt_pts_2nd + "点)×" + ex_count + "回=" + (ex_igrt_pts_2nd * ex_count).toLocaleString() + "点");
+            }
+            if (ex_breath_pts_2nd > 0) {
+                extra_formula.push("・2回目呼吸性移動対策(150点)×" + ex_count + "回=" + (ex_breath_pts_2nd * ex_count).toLocaleString() + "点");
+            }
+        } else {
+            document.getElementById("ex_result_title").innerText = "▼ 1回目追加分のみの計算結果";
+            document.getElementById("ex_count_label").innerText = "1回目 照射回数";
+
+            // 【ご要望対応】追加1回目で肺定位、脳定位、TBI、緩和寡分割のときは管理料と専任加算をとらない（0点）
+            var is_one_series_exclude_m000 = ["肺定位SBRT", "脳定位SRT", "全身照射TBI", "緩和寡分割"].indexOf(ex_method) !== -1;
+            
+            if (!is_one_series_exclude_m000) {
+                var ex_m000_1st = 4000;
+                if (ex_method === "1門照射" || ex_method === "ケロイド" || ex_method === "対向2門" || isExKeloidKanwa) ex_m000_1st = 2700;
+                else if (ex_method === "非対向2門・3門照射") ex_m000_1st = 3100;
+                else if (ex_method === "IMRT" || ex_method === "前立腺VMAT") ex_m000_1st = 5000;
+                else if (ex_method === "全乳房(一連)") ex_m000_1st = 4000;
+
+                extra_pts += (ex_m000_1st + 330);
+                extra_formula.push("・追加管理料(M000): " + ex_m000_1st.toLocaleString() + "点\n・追加放射線治療専任加算: 330点");
+            } else {
+                extra_formula.push("・追加管理料(M000)・専任加算: 0点 (一連項目に含まれるため追加算定不可)");
+            }
+
+            var pts_1st_map = {
+                "前立腺VMAT": 0,
+                "全乳房(一連)": 0,
+                "IMRT": 3000,
+                "1門照射": 840,
+                "ケロイド": 840,
+                "対向2門": 1750,
+                "非対向2門・3門照射": 1750,
+                "4門以上・運動・原体照射": 1750,
+                "肺定位SBRT": 63000,
+                "脳定位SRT": 63000,
+                "全身照射TBI": 30000,
+                "緩和寡分割": 8000
+            };
+            var ex_base_pts_1st = pts_1st_map[ex_method] || 0;
+
+            if (is_ex_one_series) {
+                if (ex_method !== "前立腺VMAT" && ex_method !== "全乳房(一連)") {
+                    extra_pts += ex_base_pts_1st;
+                }
+
+                if (ex_method === "前立腺VMAT" || ex_method === "全乳房(一連)") {
+                    extra_formula.push("・" + ex_method + "一連項目のため追加分の照射料はなし（管理料・専任加算のみ算定）");
+                } else if (ex_method === "肺定位SBRT") {
+                    var ex_breath_checked_1st = document.querySelector('input[name="ex_breath_val"]:checked');
+                    var ex_breath_pts_1st = (ex_breath_allowed && ex_breath_checked_1st && ex_breath_checked_1st.value === "あり") ? 5000 : 0;
+                    extra_pts += ex_breath_pts_1st;
+                    
+                    extra_formula.push("・追加定位照射(肺定位 一連): 63,000点");
+                    if (ex_breath_pts_1st > 0) {
+                        extra_formula.push("・追加呼吸性移動対策加算: 5,000点");
+                    }
+                } else if (is_one_series_exclude_m000) {
+                    var exDisplayName = (rawExMethod === "ケロイド") ? "ケロイド(" + (isExKeloidKanwa ? "緩和寡分割" : "1門照射") + ")" : ex_method;
+                    extra_formula.push("・追加照射(" + exDisplayName + "): " + ex_base_pts_1st.toLocaleString() + "点");
+                }
+
+                if (pt_type === "外来" && outpatient_add_series.indexOf(ex_method) !== -1) {
+                    var ex_out_series_pts = ex_count * 100;
+                    extra_pts += ex_out_series_pts;
+                    extra_formula.push("・追加外来放射線治療加算(100点)×" + ex_count + "回: " + ex_out_series_pts.toLocaleString() + "点");
+                } else if (pt_type === "外来" && ["肺定位SBRT", "脳定位SRT", "緩和寡分割"].indexOf(ex_method) !== -1) {
+                    extra_formula.push("・追加外来放射線治療加算: 0点 (対象外項目)");
+                }
+            } else {
+                var ex_igrt_pts = 0;
+                var ex_igrt_sel = "なし";
+
+                if (!isExNoIgrt) {
+                    var ex_igrt_checked = document.querySelector('input[name="ex_igrt_val"]:checked');
+                    ex_igrt_sel = ex_igrt_checked ? ex_igrt_checked.value : "なし";
+                    var ex_igrt_map = {"なし": 0, "イ.体表": 150, "ロ.骨構造": 300, "ハ.腫瘍": 450};
+                    ex_igrt_pts = ex_igrt_map[ex_igrt_sel] || 0;
+                }
+
+                var ex_breath_checked = document.querySelector('input[name="ex_breath_val"]:checked');
+                var ex_breath_pts = (ex_breath_allowed && ex_breath_checked && ex_breath_checked.value === "あり") ? 150 : 0;
+
+                extra_pts += (ex_base_pts_1st + ex_igrt_pts + ex_breath_pts) * ex_count;
+                var exDisplayName2 = (rawExMethod === "ケロイド") ? "ケロイド(" + (isExKeloidKanwa ? "緩和寡分割" : "1門照射") + ")" : ex_method;
+                extra_formula.push(DIVIDER_LINE);
+                extra_formula.push("・追加照射(" + exDisplayName2 + "): " + ex_base_pts_1st + "点×" + ex_count + "回=" + (ex_base_pts_1st * ex_count).toLocaleString() + "点");
+                if (ex_igrt_pts > 0) {
+                    extra_formula.push("・追加IGRT(" + ex_igrt_sel + " " + ex_igrt_pts + "点)×" + ex_count + "回=" + (ex_igrt_pts * ex_count).toLocaleString() + "点");
+                }
+                if (ex_breath_pts > 0) {
+                    extra_formula.push("・追加呼吸性移動対策(150点)×" + ex_count + "回=" + (ex_breath_pts * ex_count).toLocaleString() + "点");
+                }
+            }
+        }
+
+        if (pt_type === "外来" && !is_ex_one_series && !check_extra_2) {
+            if (rawExMethod === "ケロイド" || ex_method === "ケロイド") {
+                extra_formula.push("・追加外来放射線治療加算: 0点 (ケロイドは対象外)");
+            } else {
+                var ex_out_normal_pts = ex_count * 100;
+                extra_pts += ex_out_normal_pts;
+                extra_formula.push("・追加外来放射線治療加算(100点)×" + ex_count + "回: " + ex_out_normal_pts.toLocaleString() + "点");
+            }
+        }
+
+        var extra_pay = extra_pts * 10 * (ratio / 10);
+        var formattedExtraPay = "¥" + Math.round(extra_pay).toLocaleString();
+        document.getElementById("ex_pay_val").innerText = "¥ " + Math.round(extra_pay).toLocaleString();
+        document.getElementById("ex_detail_output").innerHTML =
+            extra_formula.join("\n") +
+            "\n" + DIVIDER_LINE + "\n<span class='point-highlight'>追加点数: " + extra_pts.toLocaleString() + "点</span>\n計算式: " +
+            extra_pts.toLocaleString() + "点×10円×" + ratioText + "=" + formattedExtraPay;
+
+        document.getElementById("grand_result_box").style.display = "block";
+
+        var grand_total_pts = base_pts + extra_pts;
+        var grand_final_pay = grand_total_pts * 10 * (ratio / 10);
+
+        if (check_extra_2) {
+            document.getElementById("grand_title").innerText = "【1回目会計 ＋ 2回目会計】総合計（窓口負担額）";
+            document.getElementById("grand_info_text").innerHTML =
+                "総点数: " + grand_total_pts.toLocaleString() + " 点<br>(治療ベース: " + base_pts.toLocaleString() + "点 + 2回目追加: " + extra_pts.toLocaleString() + "点)";
+        } else {
+            document.getElementById("grand_title").innerText = "差額合算後の総合計（窓口負担額）";
+            document.getElementById("grand_info_text").innerHTML =
+                "総点数: " + grand_total_pts.toLocaleString() + " 点<br>(治療ベース: " + base_pts.toLocaleString() + "点 + 1回目追加: " + extra_pts.toLocaleString() + "点)";
+        }
+
+        document.getElementById("grand_pay_val").innerText = "¥ " + Math.round(grand_final_pay).toLocaleString();
+    }
+}
+</script>
+</body>
+</html>
